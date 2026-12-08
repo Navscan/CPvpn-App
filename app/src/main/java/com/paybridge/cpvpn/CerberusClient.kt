@@ -160,7 +160,7 @@ object CerberusClient {
 
             CerberusLogsResult.Success(logs)
         } catch (e: Exception) {
-            CerberusLogsResult.NetworkError
+            CerberusLogsResult.Failure(e.javaClass.simpleName + ": " + (e.message ?: "?"))
         }
     }
 }

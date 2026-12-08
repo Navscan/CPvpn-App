@@ -59,7 +59,7 @@ class ThreatCentreActivity : AppCompatActivity() {
                 when (result) {
                     is CerberusLogsResult.Success -> renderLogs(result.logs)
                     is CerberusLogsResult.Failure -> renderError("Feed error: ${result.reason}")
-                    CerberusLogsResult.NetworkError -> renderError("Network unreachable.")
+                    CerberusLogsResult.NetworkError -> renderError("Network unreachable. Tap REFRESH to retry.")
                 }
             }
         }
@@ -67,7 +67,7 @@ class ThreatCentreActivity : AppCompatActivity() {
 
     private fun renderLogs(logs: List<CerberusLog>) {
         if (logs.isEmpty()) {
-            renderError("No recent alerts.")
+            renderInfo("No recent alerts.")
             return
         }
 
@@ -90,10 +90,10 @@ class ThreatCentreActivity : AppCompatActivity() {
                 if (date != null) timeStr = outputFormat.format(date)
             } catch (_: Exception) {}
 
-            // FIXED: The logic here was color-matching "BANNED" inside "UNBANNED"
+            // The logic here was color-matching "BANNED" inside "UNBANNED"
             val (actionColor, actionText) = when {
-                log.action.startsWith("BANNED") -> Pair(Color.parseColor("#FF4545"), "BANNED")
                 log.action.startsWith("UNBANNED") -> Pair(Color.parseColor("#4ADE80"), "UNBANNED")
+                log.action.startsWith("BANNED") -> Pair(Color.parseColor("#FF4545"), "BANNED")
                 log.action.contains("REPORT") -> Pair(Color.parseColor("#D4AF37"), "SYSTEM")
                 else -> Pair(Color.parseColor("#AAB"), log.action)
             }
@@ -131,6 +131,17 @@ class ThreatCentreActivity : AppCompatActivity() {
             }
             logsContainer.addView(divider)
         }
+    }
+
+    private fun renderInfo(msg: String) {
+        val tv = TextView(this).apply {
+            text = "> NO ALERTS: $msg"
+            setTextColor(Color.parseColor("#4ADE80"))
+            typeface = Typeface.MONOSPACE
+            textSize = 12f
+            setPadding(0, 16, 0, 16)
+        }
+        logsContainer.addView(tv)
     }
 
     private fun renderError(msg: String) {
